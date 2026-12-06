@@ -31,10 +31,20 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     await ensureAdminSchema();
     const found = await query<{
       email: string;
-      payload: { name?: string; message?: string; inquiryType?: string };
+      form_type: string;
+      payload: {
+        name?: string;
+        message?: string;
+        inquiryType?: string;
+        interest?: string;
+        birthPlace?: string;
+        phone?: string;
+      };
       created_at: string;
     }>(
-      `SELECT email, payload, created_at FROM submissions WHERE id = $1 AND form_type = 'contact'`,
+      `SELECT email, form_type, payload, created_at
+       FROM submissions
+       WHERE id = $1 AND form_type IN ('contact', 'member_signup')`,
       [numericId]
     );
     const original = found.rows[0];
@@ -43,7 +53,16 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     }
 
     const { subject, body } = parsed.data;
-    const originalText = original.payload?.message || "";
+    const originalText =
+      original.payload?.message ||
+      [
+        original.form_type === "member_signup" ? "Membership application" : "",
+        original.payload?.interest ? `Interest: ${original.payload.interest}` : "",
+        original.payload?.birthPlace ? `Ikeduru community: ${original.payload.birthPlace}` : "",
+        original.payload?.phone ? `Phone: ${original.payload.phone}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
     const when = new Date(original.created_at).toLocaleString("en-GB", { timeZone: "Africa/Lagos" });
     const html = `
       <div style="font-family:Georgia,serif;color:#143024;line-height:1.6">
