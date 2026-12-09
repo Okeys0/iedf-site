@@ -4,7 +4,7 @@ Living context file for any AI agent (or human) resuming work on this repo.
 **Read this first — it tells you what was done, how things work, and where to
 pick up next.** Keep it updated at the end of every work session.
 
-> Last session completed: **2026-12-06 — Member applications in admin**
+> Last session completed: **2026-12-09 — Donation thank-you page**
 
 ---
 
@@ -129,6 +129,7 @@ cp .env.example .env.local    # DATABASE_URL, RESEND_*, ADMIN_*, SITE_URL
 
 ## 9. Session log
 
+- **2026-12-09 — Donation thank-you page.** A successful Paystack payment now opens `/donate/thanks` instead of leaving the donor on the form. The page confirms the amount and payment reference.
 - **2026-12-06 — Member applications.** Admin Members cards open a full application. The admin reads the form there and emails a reply; the card is marked read when opened and replied after the email sends.
 - **2026-11-28 — Membership community question.** Membership form now asks “Which Ikeduru community are you from?” instead of “Where you were born / Town or village.”
 - **2026-11-26 — Jingle play fix.** Home jingle now uses a real audio element, starts on the first page tap when the browser blocks autoplay, and shows “Tap to hear the jingle” until sound begins. The speaker button starts playback instead of muting first.

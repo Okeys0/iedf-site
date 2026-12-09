@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import {
   getPaystackPublicKey,
   generatePaymentRef,
@@ -32,8 +33,19 @@ const tierNames: Record<GivingTierId, "tierPlatinum" | "tierGold" | "tierSilver"
   emerald: "tierEmerald",
 };
 
+function paymentReference(value: unknown) {
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object" && "reference" in value) {
+    const reference = (value as { reference?: unknown }).reference;
+    if (typeof reference === "string") return reference;
+  }
+  return "";
+}
+
 export function DonationForm({ locale }: DonationFormProps) {
   const t = useTranslations("donate");
+  const router = useRouter();
+  const paidRef = useRef(false);
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -59,49 +71,15 @@ export function DonationForm({ locale }: DonationFormProps) {
     };
   }, []);
 
-  const handleSuccess = async (reference: any) => {
-    setIsSubmitting(true);
-    setMessage(null);
-
-    try {
-      // Verify payment on the server
-      const response = await fetch("/api/donations/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference: reference.reference }),
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        setMessage({
-          type: "success",
-          text: `Thank you! Your donation of ${formatNaira(typeof amount === "number" ? amount : 0)} has been received.`,
-        });
-        // Reset form
-        setEmail("");
-        setFullName("");
-        setPhone("");
-        setAmount(10000);
-        setCustomAmount("");
-      } else {
-        setMessage({
-          type: "error",
-          text: "Payment verification failed. Please contact us if you were charged.",
-        });
-      }
-    } catch (error) {
-      console.error("[Donation verification error]", error);
-      setMessage({
-        type: "error",
-        text: "Something went wrong verifying your donation. Please contact us.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleSuccess = (payload: unknown) => {
+    const reference = paymentReference(payload);
+    if (!reference) return;
+    paidRef.current = true;
+    router.push(`/${locale}/donate/thanks?reference=${encodeURIComponent(reference)}`);
   };
 
   const handleClose = () => {
+    if (paidRef.current) return;
     setMessage({
       type: "error",
       text: "Payment was cancelled. Your donation was not processed.",
@@ -173,7 +151,9 @@ export function DonationForm({ locale }: DonationFormProps) {
           },
         ],
       },
+      callback: handleSuccess,
       onSuccess: handleSuccess,
+      callback_url: `${window.location.origin}/${locale}/donate/thanks`,
       onClose: handleClose,
     });
 

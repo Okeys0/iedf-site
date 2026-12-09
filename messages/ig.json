@@ -472,7 +472,16 @@
     "tierSilverRange": "Nde naira 1 ruo nde 4.9",
     "tierEmerald": "Emerald",
     "tierEmeraldRange": "N'okpuru nde naira 1",
-    "tierCurrent": "A na-amata onyinye a dị ka {tier}."
+    "tierCurrent": "A na-amata onyinye a dị ka {tier}.",
+    "thanksEyebrow": "Onyinye batara",
+    "thanksTitle": "Daalụ maka ịkwado Ikeduru",
+    "thanksAccent": "Ikeduru",
+    "thanksText": "Onyinye gị nke {amount} abatala. Debe nọmba a: {reference}.",
+    "thanksPending": "Anyị na-akwado ịkwụ ụgwọ gị.",
+    "thanksMissing": "Anyị ahụghị nọmba ịkwụ ụgwọ n'ibe a. Ọ bụrụ na akwụgoro gị ụgwọ, kpọtụrụ anyị site na akwụkwọ Paystack gị.",
+    "thanksFailed": "Anyị enweghị ike ikwado ịkwụ ụgwọ a. Ọ bụrụ na akwụgoro gị ụgwọ, kpọtụrụ anyị ma kwuo {reference}.",
+    "thanksHome": "Laghachi n'ibe mbụ",
+    "thanksAgain": "Nye ọzọ"
   },
   "inauguration": {
     "eyebrow": "Ọkpụkpọ oku pụrụ iche",
