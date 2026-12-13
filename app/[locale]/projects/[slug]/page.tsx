@@ -3,36 +3,42 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { activeProjects, projectMessageKeys } from "@/lib/content/projects";
-import { PageHero } from "@/components/PageHero";
 import { Tag } from "@/components/Tag";
 import { Button } from "@/components/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { ExternalLink, ArrowLeft } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
 export async function generateStaticParams() {
-  return activeProjects.map((project) => ({
-    slug: project.slug,
-  }));
+  return activeProjects.flatMap((project) =>
+    ["en", "ig"].map((locale) => ({ locale, slug: project.slug }))
+  );
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const project = activeProjects.find((p) => p.slug === slug);
 
   if (!project) {
-    return {
-      title: "Project Not Found",
-    };
+    return { title: "Project", robots: { index: false, follow: false } };
   }
 
-  return {
-    title: `${project.title} · IEDF Projects`,
-    description: project.summary,
-  };
+  const t = await getTranslations({ locale, namespace: "projects" });
+  const keys = projectMessageKeys[project.slug];
+  const title = keys ? t(keys[0]) : project.title;
+  const description = keys ? t(keys[1]) : project.summary;
+
+  return pageMetadata({
+    locale,
+    path: `/projects/${project.slug}`,
+    title,
+    description,
+    image: project.image?.src,
+  });
 }
 
 export default async function ProjectDetailPage({ params }: PageProps) {

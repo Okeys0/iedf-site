@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/JsonLd";
+import { getSiteUrl, pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { AccentLine } from "@/lib/accent";
 import { Button } from "@/components/Button";
 import { Reveal } from "@/components/motion/Reveal";
 
-export const metadata: Metadata = {
-  title: "Official Inauguration",
-  description:
-    "Invitation to the official inauguration of IEDF and the launch of the ₦500 million fundraising initiative for the Ikeduru Skills Acquisition Centre. Monday 4 January 2027, 12 noon, Sunnyside Hotels, Amaimo.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/inauguration",
+    title: t("inaugurationTitle"),
+    description: t("inaugurationDescription"),
+    image: "/images/inauguration-invitation.jpg",
+  });
+}
 
 export default async function InaugurationPage({
   params,
@@ -26,8 +38,38 @@ export default async function InaugurationPage({
     { label: t("venueLabel"), value: t("venue") },
   ];
 
+  const site = getSiteUrl();
+  const event = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: "Official inauguration of the Ikeduru Economic Development Forum",
+    startDate: "2027-01-04T12:00:00+01:00",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    description: t("heroSubline"),
+    image: `${site}/images/inauguration-invitation.jpg`,
+    location: {
+      "@type": "Place",
+      name: "Sunnyside Hotels",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Inyishi-Amaimo Road, Amaimo",
+        addressLocality: "Ikeduru",
+        addressRegion: "Imo State",
+        addressCountry: "NG",
+      },
+    },
+    organizer: {
+      "@type": "NGO",
+      name: "Ikeduru Economic Development Forum",
+      url: site,
+    },
+    url: `${site}/${locale}/inauguration`,
+  };
+
   return (
     <>
+      <JsonLd data={event} />
       <PageHero
         eyebrow={t("eyebrow")}
         title={<AccentLine text={t("heroTitle")} accent={t("heroTitleAccent")} />}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Tag } from "@/components/Tag";
 import {
@@ -15,11 +16,20 @@ import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { Compass, FileDown } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Projects & Initiatives",
-  description:
-    "IEDF's active initiatives — the Atta-Inyishi-Amaimo industrial cluster, gas-to-power project, OKOBI collaboration, Ama Nwaozuzu Motor Park, American Cancer Hospital, and Ginika Feeds agro-allied manufacturing — plus our 1–3 year strategic roadmap.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/projects",
+    title: t("projectsTitle"),
+    description: t("projectsDescription"),
+  });
+}
 
 /** roadmap slug → message key (labels for the strategic-horizon band). */
 const areaKeys: Record<string, string> = {

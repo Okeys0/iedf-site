@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { AccentLine } from "@/lib/accent";
 import { DonationForm } from "@/components/DonationForm";
@@ -8,11 +9,20 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Heart, Target, Users } from "lucide-react";
 import { givingTiers } from "@/lib/content/giving-tiers";
 
-export const metadata: Metadata = {
-  title: "Donate · Support IEDF",
-  description:
-    "Support IEDF's work toward a self-sustaining Ikeduru. Your donation powers economic development initiatives, infrastructure projects, and community programs.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/donate",
+    title: t("donateTitle"),
+    description: t("donateDescription"),
+  });
+}
 
 export default async function DonatePage({
   params,

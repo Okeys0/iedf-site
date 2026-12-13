@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { ArrowRight, Handshake, Lightbulb, TrendingUp, Sprout } from "lucide-react";
 import { Button } from "@/components/Button";
@@ -23,6 +25,20 @@ const pillarDefs = [
   { icon: TrendingUp, titleKey: "pillarInvest", textKey: "pillarInvestText" },
   { icon: Sprout, titleKey: "pillarProsper", textKey: "pillarProsperText" },
 ];
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    title: t("homeTitle"),
+    description: t("homeDescription"),
+  });
+}
 
 export default async function HomePage({
   params,

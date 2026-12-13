@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Scale } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { MilestoneLine } from "@/components/MilestoneLine";
 import { ExpandableText } from "@/components/ExpandableText";
 import { PageHero } from "@/components/PageHero";
@@ -11,11 +12,15 @@ import { AccentLine } from "@/lib/accent";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 
-export const metadata: Metadata = {
-  title: "About IEDF",
-  description:
-    "The story of IEDF — from a founding meeting in Umuoziri Inyishi to a governed institution driving Ikeduru's economic development.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ locale, path: "/about", title: t("aboutTitle"), description: t("aboutDescription") });
+}
 
 export default async function AboutPage({
   params,

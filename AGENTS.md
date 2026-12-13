@@ -4,7 +4,7 @@ Living context file for any AI agent (or human) resuming work on this repo.
 **Read this first — it tells you what was done, how things work, and where to
 pick up next.** Keep it updated at the end of every work session.
 
-> Last session completed: **2026-12-09 — Donation thank-you page**
+> Last session completed: **2026-12-13 — Search metadata**
 
 ---
 
@@ -129,6 +129,7 @@ cp .env.example .env.local    # DATABASE_URL, RESEND_*, ADMIN_*, SITE_URL
 
 ## 9. Session log
 
+- **2026-12-13 — Search metadata.** Public pages now have canonical URLs, English/Igbo alternates, Open Graph and Twitter cards, and JSON-LD for the organisation, the inauguration, and news articles. The sitemap includes project pages. `/donate/thanks` is noindex. Canonical host falls back to `https://iedf.org.ng`. Do not add social `sameAs` until real profile URLs exist.
 - **2026-12-09 — Donation thank-you page.** A successful Paystack payment now opens `/donate/thanks` instead of leaving the donor on the form. The page confirms the amount and payment reference.
 - **2026-12-06 — Member applications.** Admin Members cards open a full application. The admin reads the form there and emails a reply; the card is marked read when opened and replied after the email sends.
 - **2026-11-28 — Membership community question.** Membership form now asks “Which Ikeduru community are you from?” instead of “Where you were born / Town or village.”

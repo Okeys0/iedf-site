@@ -1,14 +1,16 @@
 import type { MetadataRoute } from "next";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://iedf-site.vercel.app";
+import { getSiteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
+  const site = getSiteUrl();
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api/"],
+      disallow: ["/admin", "/admin/", "/api/", "/en/donate/thanks", "/ig/donate/thanks"],
     },
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: `${site}/sitemap.xml`,
+    host: site,
   };
 }

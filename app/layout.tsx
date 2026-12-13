@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import {
   Instrument_Serif,
   Playfair_Display,
@@ -6,6 +7,7 @@ import {
   IBM_Plex_Mono,
 } from "next/font/google";
 import "./globals.css";
+import { getSiteUrl } from "@/lib/seo";
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
@@ -39,19 +41,25 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://iedf-site.vercel.app"),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "Ikeduru Economic Development Forum (IEDF)",
     template: "%s | IEDF",
   },
   description:
     "IEDF is a diaspora-home founded, apolitical economic development forum working toward a self-sustaining Ikeduru, Imo State, Nigeria.",
+  applicationName: "IEDF",
+  authors: [{ name: "Ikeduru Economic Development Forum", url: getSiteUrl() }],
+  creator: "Ikeduru Economic Development Forum",
+  category: "nonprofit",
   icons: {
     icon: "/favicon.ico",
     apple: "/images/apple-touch-icon.png",
   },
   openGraph: {
-    images: ["/images/og-iedf.jpg"],
+    type: "website",
+    siteName: "Ikeduru Economic Development Forum",
+    images: [{ url: "/images/og-iedf.jpg", alt: "Ikeduru Economic Development Forum" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -59,9 +67,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+async function documentLang() {
+  try {
+    return await getLocale();
+  } catch {
+    return "en";
+  }
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await documentLang();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <body
         className={`${instrumentSerif.variable} ${playfairDisplay.variable} ${workSans.variable} ${plexMono.variable} antialiased`}
       >

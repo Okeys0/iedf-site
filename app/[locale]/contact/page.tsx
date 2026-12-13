@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHero } from "@/components/PageHero";
 import { AccentLine } from "@/lib/accent";
@@ -7,10 +8,20 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { PhoneIncoming, Route, ShieldCheck, Globe2 } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Get in touch with IEDF — routed by inquiry type to the right team.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/contact",
+    title: t("contactTitle"),
+    description: t("contactDescription"),
+  });
+}
 
 /** Info cards: icon pairs with the translated card1..card4 title/text keys. */
 const infoCards = [

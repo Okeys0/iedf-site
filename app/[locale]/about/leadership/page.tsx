@@ -3,17 +3,27 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { leaders } from "@/lib/content/leadership";
 import { PageHero } from "@/components/PageHero";
 import { AccentLine } from "@/lib/accent";
 import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 
-export const metadata: Metadata = {
-  title: "Leadership & Governance",
-  description:
-    "Meet the executive committee of the Ikeduru Economic Development Forum (IEDF).",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/about/leadership",
+    title: t("leadershipTitle"),
+    description: t("leadershipDescription"),
+  });
+}
 
 /**
  * Role + bio keys by array order (lib/content/leadership.ts order).

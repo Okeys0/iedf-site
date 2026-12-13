@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { ArrowUpRight, Newspaper, PenLine, Rss } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { Button } from "@/components/Button";
@@ -9,10 +10,20 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { newsPosts } from "@/lib/content/news";
 
-export const metadata: Metadata = {
-  title: "News & Updates",
-  description: "Announcements, events, and press mentions from IEDF.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/news",
+    title: t("newsTitle"),
+    description: t("newsDescription"),
+  });
+}
 
 export default async function NewsPage({
   params,

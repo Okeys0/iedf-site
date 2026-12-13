@@ -10,6 +10,9 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["en", "ig"],
   defaultLocale: "en",
+  // HTML hreflang is the canonical alternate set. The middleware header
+  // would point x-default at `/`, which only redirects to `/en`.
+  alternateLinks: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

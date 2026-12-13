@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { SubmitForm } from "@/components/SubmitForm";
 import { PageHero } from "@/components/PageHero";
 import { AccentLine } from "@/lib/accent";
@@ -7,11 +8,20 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { Users, Gift, Sparkles, HeartHandshake } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Membership",
-  description:
-    "Become a member or volunteer, register your interest in giving, or subscribe for updates.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/join-us",
+    title: t("membershipTitle"),
+    description: t("membershipDescription"),
+  });
+}
 
 /** Shared glass input styling */
 const inputCls =

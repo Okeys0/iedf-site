@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { AccentLine } from "@/lib/accent";
 import { Reveal } from "@/components/motion/Reveal";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "How IEDF collects, stores, and uses information submitted through our website forms.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/privacy",
+    title: t("privacyTitle"),
+    description: t("privacyDescription"),
+  });
+}
 
 const sections = [
   "intro",

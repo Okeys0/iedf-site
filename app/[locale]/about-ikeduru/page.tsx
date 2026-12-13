@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Building2, Landmark, ScrollText, Sprout } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { autonomousCommunities } from "@/lib/content/communities";
 import { ikeduruGalleryImages } from "@/lib/content/gallery";
 import { placeStatistics } from "@/lib/content/statistics";
@@ -11,11 +12,20 @@ import { AccentLine } from "@/lib/accent";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 
-export const metadata: Metadata = {
-  title: "About Ikeduru",
-  description:
-    "History, statistics, headquarters, communities, and economic life of Ikeduru LGA, Imo State, Nigeria.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    path: "/about-ikeduru",
+    title: t("ikeduruTitle"),
+    description: t("ikeduruDescription"),
+  });
+}
 
 export default async function AboutIkeduruPage({
   params,

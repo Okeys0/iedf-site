@@ -8,6 +8,8 @@ import { Button } from "@/components/Button";
 import { AccentLine } from "@/lib/accent";
 import { Reveal } from "@/components/motion/Reveal";
 import { getNewsPost, newsPosts } from "@/lib/content/news";
+import { JsonLd } from "@/components/JsonLd";
+import { getSiteUrl, pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return newsPosts.flatMap((post) =>
@@ -24,10 +26,14 @@ export async function generateMetadata({
   const post = getNewsPost(slug);
   if (!post) return { title: "News" };
   const t = await getTranslations({ locale, namespace: "news" });
-  return {
+  return pageMetadata({
+    locale,
+    path: `/news/${post.slug}`,
     title: t(`${post.messageKey}Title`),
     description: t(`${post.messageKey}Summary`),
-  };
+    type: "article",
+    publishedTime: post.date,
+  });
 }
 
 export default async function NewsArticlePage({
@@ -49,8 +55,34 @@ export default async function NewsArticlePage({
         ? t("catPress")
         : t("catAnnouncement");
 
+  const site = getSiteUrl();
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: t(`${post.messageKey}Title`),
+    datePublished: post.date,
+    description: t(`${post.messageKey}Summary`),
+    inLanguage: locale,
+    mainEntityOfPage: `${site}/${locale}/news/${post.slug}`,
+    author: {
+      "@type": "NGO",
+      name: "Ikeduru Economic Development Forum",
+      url: site,
+    },
+    publisher: {
+      "@type": "NGO",
+      name: "Ikeduru Economic Development Forum",
+      logo: {
+        "@type": "ImageObject",
+        url: `${site}/images/logo-emblem.png`,
+      },
+    },
+    image: `${site}/images/og-iedf.jpg`,
+  };
+
   return (
     <>
+      <JsonLd data={article} />
       <PageHero
         eyebrow={categoryLabel}
         title={
