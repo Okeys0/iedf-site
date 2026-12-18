@@ -10,6 +10,8 @@ import { Reveal } from "@/components/motion/Reveal";
 import { getNewsPost, newsPosts } from "@/lib/content/news";
 import { JsonLd } from "@/components/JsonLd";
 import { getSiteUrl, pageMetadata } from "@/lib/seo";
+import { FilmBand } from "@/components/FilmBand";
+import { films, type FilmKey } from "@/lib/content/films";
 
 export function generateStaticParams() {
   return newsPosts.flatMap((post) =>
@@ -46,6 +48,8 @@ export default async function NewsArticlePage({
   if (!post) notFound();
 
   const t = await getTranslations({ locale, namespace: "news" });
+  const tFilms = await getTranslations({ locale, namespace: "films" });
+  const appealFilms: FilmKey[] = ["appeal", "projects"];
   const bodyKeys = [1, 2, 3, 4, 5, 6].map((n) => `${post.messageKey}P${n}`);
 
   const categoryLabel =
@@ -104,6 +108,22 @@ export default async function NewsArticlePage({
             return <p key={key}>{t(key)}</p>;
           })}
         </Reveal>
+
+        {post.slug === "ikeduru-skills-acquisition-centre" && (
+          <div className="-mx-6 sm:mx-0">
+            <FilmBand
+              eyebrow={tFilms("eyebrow")}
+              title={tFilms("isacTitle")}
+              accent={tFilms("isacAccent")}
+              playLabel={tFilms("play")}
+              films={appealFilms.map((key) => ({
+                id: films[key].id,
+                title: tFilms(`${key}Title`),
+                caption: tFilms(`${key}Text`),
+              }))}
+            />
+          </div>
+        )}
 
         {post.relatedHref && post.relatedLabelKey && t.has(post.relatedLabelKey) && (
           <Reveal className="mt-10">

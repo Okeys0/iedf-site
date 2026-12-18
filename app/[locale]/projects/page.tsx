@@ -15,6 +15,8 @@ import { AccentLine } from "@/lib/accent";
 import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { Compass, FileDown } from "lucide-react";
+import { FilmBand } from "@/components/FilmBand";
+import { films } from "@/lib/content/films";
 
 export async function generateMetadata({
   params,
@@ -47,6 +49,7 @@ export default async function ProjectsPage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "projects" });
   const tTags = await getTranslations({ locale, namespace: "tags" });
+  const tFilms = await getTranslations({ locale, namespace: "films" });
 
   return (
     <>
@@ -56,6 +59,20 @@ export default async function ProjectsPage({
           <AccentLine text={t("heroTitle")} accent={t("heroTitleAccent")} />
         }
         subline={t("heroSubline")}
+      />
+
+      <FilmBand
+        eyebrow={tFilms("eyebrow")}
+        title={tFilms("projectsPageTitle")}
+        accent={tFilms("projectsPageAccent")}
+        playLabel={tFilms("play")}
+        films={[
+          {
+            id: films.projects.id,
+            title: tFilms("projectsTitle"),
+            caption: tFilms("projectsText"),
+          },
+        ]}
       />
 
       {/* Active initiatives */}

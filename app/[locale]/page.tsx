@@ -15,6 +15,8 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { Counter } from "@/components/motion/Counter";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { activeProjects, projectMessageKeys } from "@/lib/content/projects";
+import { films, type FilmKey } from "@/lib/content/films";
+import { FilmBand } from "@/components/FilmBand";
 import { autonomousCommunities } from "@/lib/content/communities";
 import { leaders } from "@/lib/content/leadership";
 
@@ -48,6 +50,8 @@ export default async function HomePage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "home" });
   const tProjects = await getTranslations({ locale, namespace: "projects" });
+  const tFilms = await getTranslations({ locale, namespace: "films" });
+  const homeFilms: FilmKey[] = ["president", "projects", "appeal", "rise"];
 
   const milestones = [
     { date: t("milestoneFoundedDate"), label: t("milestoneFounded") },
@@ -167,6 +171,19 @@ export default async function HomePage({
 
       {/* ═══════════ Brand marquee ═══════════ */}
       <Marquee />
+
+      <FilmBand
+        eyebrow={tFilms("eyebrow")}
+        title={tFilms("homeTitle")}
+        accent={tFilms("homeAccent")}
+        subline={tFilms("homeSubline")}
+        playLabel={tFilms("play")}
+        films={homeFilms.map((key) => ({
+          id: films[key].id,
+          title: tFilms(`${key}Title`),
+          caption: tFilms(`${key}Text`),
+        }))}
+      />
 
       {/* ═══════════ Inauguration invitation ═══════════ */}
       <section className="mx-auto max-w-6xl px-6 py-16 sm:py-20">

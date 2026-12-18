@@ -9,6 +9,8 @@ import { PageHero } from "@/components/PageHero";
 import { AccentLine } from "@/lib/accent";
 import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
+import { FilmBand } from "@/components/FilmBand";
+import { films } from "@/lib/content/films";
 
 export async function generateMetadata({
   params,
@@ -60,6 +62,7 @@ export default async function LeadershipPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "leadership" });
+  const tFilms = await getTranslations({ locale, namespace: "films" });
 
   return (
     <>
@@ -69,6 +72,20 @@ export default async function LeadershipPage({
           <AccentLine text={t("heroTitle")} accent={t("heroTitleAccent")} />
         }
         subline={t("heroSubline")}
+      />
+
+      <FilmBand
+        eyebrow={tFilms("eyebrow")}
+        title={tFilms("leadershipTitle")}
+        accent={tFilms("leadershipAccent")}
+        playLabel={tFilms("play")}
+        films={[
+          {
+            id: films.rise.id,
+            title: tFilms("riseTitle"),
+            caption: tFilms("riseText"),
+          },
+        ]}
       />
 
       <section className="mx-auto max-w-6xl px-6 pb-8">

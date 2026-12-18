@@ -11,6 +11,8 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { AccentLine } from "@/lib/accent";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
+import { FilmBand } from "@/components/FilmBand";
+import { films, type FilmKey } from "@/lib/content/films";
 
 export async function generateMetadata({
   params,
@@ -30,6 +32,8 @@ export default async function AboutPage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
   const tHome = await getTranslations({ locale, namespace: "home" });
+  const tFilms = await getTranslations({ locale, namespace: "films" });
+  const aboutFilms: FilmKey[] = ["president", "rise"];
 
   const storyParagraphs = ["storyP1", "storyP2", "storyP3", "storyP4", "storyP5"] as const;
 
@@ -146,6 +150,18 @@ export default async function AboutPage({
           </div>
         </Reveal>
       </section>
+
+      <FilmBand
+        eyebrow={tFilms("eyebrow")}
+        title={tFilms("aboutTitle")}
+        accent={tFilms("aboutAccent")}
+        playLabel={tFilms("play")}
+        films={aboutFilms.map((key) => ({
+          id: films[key].id,
+          title: tFilms(`${key}Title`),
+          caption: tFilms(`${key}Text`),
+        }))}
+      />
 
       {/* Leadership CTA band */}
       <section className="mx-auto mb-20 max-w-6xl px-6">

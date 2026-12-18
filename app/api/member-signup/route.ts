@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { memberApplicationSchema, givingIntentSchema } from "@/lib/validations/forms";
 import { query } from "@/lib/db/client";
 import { ensureAdminSchema } from "@/lib/admin/schema";
-import { escapeHtml, sendNotificationEmail } from "@/lib/email/client";
+import { escapeHtml, sendNotificationEmail, sendReplyEmail } from "@/lib/email/client";
+import { membershipReceipt } from "@/lib/email/membership-receipt";
 import { leadFromRequest } from "@/lib/leads/attribution";
 import { recordLead, withLead } from "@/lib/leads/record";
 
@@ -112,6 +113,25 @@ export async function POST(request: NextRequest) {
     });
   } catch (err) {
     console.error("[member signup] notification email failed:", err);
+  }
+
+  if (parsed.data.interest !== "giving-intent") {
+    const locale = text(formData, "locale");
+    const receipt = membershipReceipt({
+      name: parsed.data.name,
+      interest: parsed.data.interest,
+      locale,
+    });
+    try {
+      await sendReplyEmail({
+        to: parsed.data.email,
+        subject: receipt.subject,
+        text: receipt.text,
+        html: receipt.html,
+      });
+    } catch (err) {
+      console.error("[member signup] autoresponse failed:", err);
+    }
   }
 
   return NextResponse.json({ success: true });

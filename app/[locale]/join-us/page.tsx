@@ -72,6 +72,7 @@ export default async function JoinUsPage({
                 submitLabel={t("memberSubmit")}
                 successMessage={t("memberSuccess")}
               >
+                <input type="hidden" name="locale" value={locale} />
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="member-name" className={labelCls}>{t("nameLabel")}</label>

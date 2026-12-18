@@ -7,6 +7,8 @@ import { PageHero } from "@/components/PageHero";
 import { AccentLine } from "@/lib/accent";
 import { Button } from "@/components/Button";
 import { Reveal } from "@/components/motion/Reveal";
+import { FilmBand } from "@/components/FilmBand";
+import { films, type FilmKey } from "@/lib/content/films";
 
 export async function generateMetadata({
   params,
@@ -31,6 +33,8 @@ export default async function InaugurationPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "inauguration" });
+  const tFilms = await getTranslations({ locale, namespace: "films" });
+  const appealFilms: FilmKey[] = ["appeal", "projects"];
 
   const facts = [
     { label: t("dateLabel"), value: t("date") },
@@ -145,6 +149,18 @@ export default async function InaugurationPage({
           </Reveal>
         </div>
       </section>
+
+      <FilmBand
+        eyebrow={tFilms("eyebrow")}
+        title={tFilms("inaugurationTitle")}
+        accent={tFilms("inaugurationAccent")}
+        playLabel={tFilms("play")}
+        films={appealFilms.map((key) => ({
+          id: films[key].id,
+          title: tFilms(`${key}Title`),
+          caption: tFilms(`${key}Text`),
+        }))}
+      />
     </>
   );
 }
