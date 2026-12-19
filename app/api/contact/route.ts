@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contactFormSchema, inquiryRoutingMap } from "@/lib/validations/forms";
 import { query } from "@/lib/db/client";
-import { sendNotificationEmail } from "@/lib/email/client";
+import { ensureAdminSchema } from "@/lib/admin/schema";
+import { escapeHtml, sendNotificationEmail } from "@/lib/email/client";
+import { leadFromRequest } from "@/lib/leads/attribution";
+import { recordLead, withLead } from "@/lib/leads/record";
 
 /**
  * TODO (remaining Milestone 4 work per Development Roadmap):
@@ -34,39 +37,60 @@ export async function POST(request: NextRequest) {
 
   const recipient = inquiryRoutingMap[parsed.data.inquiryType];
 
+  const lead = leadFromRequest(request);
+  const d = parsed.data;
+  const html = `
+        <h2>New Contact Form Submission</h2>
+        <p><strong>Inquiry type:</strong> ${escapeHtml(d.inquiryType)} (would route to: ${escapeHtml(recipient)})</p>
+        <p><strong>Name:</strong> ${escapeHtml(d.name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(d.email)}</p>
+        ${d.organization ? `<p><strong>Organization:</strong> ${escapeHtml(d.organization)}</p>` : ""}
+        ${lead ? `<p><strong>Lead:</strong> ${escapeHtml(lead.source)} / ${escapeHtml(lead.campaign)}</p>` : ""}
+        <p><strong>Message:</strong></p>
+        <p>${escapeHtml(d.message)}</p>
+      `;
+
+  let saved = false;
+  let failure = "FAILED";
   try {
+    await ensureAdminSchema();
     await query(
       `INSERT INTO submissions (form_type, payload, email) VALUES ($1, $2, $3)`,
-      ["contact", JSON.stringify(parsed.data), parsed.data.email]
+      ["contact", JSON.stringify(withLead(d, lead)), d.email]
     );
+    saved = true;
+    await recordLead(lead, "contact", { email: d.email, path: "/contact" });
   } catch (err) {
-    console.error("[contact submission] DB write failed:", err);
+    failure = err && typeof err === "object" && "code" in err ? String(err.code) : "DB";
+    console.error("[contact submission] DB write failed:", failure);
+  }
+
+  let delivered = false;
+  try {
+    const sent = await sendNotificationEmail({
+      subject: `New ${d.inquiryType} inquiry from ${d.name}`,
+      html,
+      replyTo: d.email,
+    });
+    delivered = Boolean(sent) && !("skipped" in sent && sent.skipped);
+  } catch (err) {
+    if (!saved) {
+      failure = err && typeof err === "object" && "code" in err ? String(err.code) : failure;
+    }
+    console.error("[contact submission] notification email failed:", err);
+  }
+
+  if (!saved && !delivered) {
     return NextResponse.json(
-      { success: false, errors: { _form: ["Something went wrong. Please try again or email us directly."] } },
+      {
+        success: false,
+        errors: { _form: ["Something went wrong. Please try again or email us directly."] },
+        code: failure,
+      },
       { status: 500 }
     );
   }
 
-  console.log("[contact submission] saved, would route to:", recipient);
-
-  try {
-    await sendNotificationEmail({
-      subject: `New ${parsed.data.inquiryType} inquiry from ${parsed.data.name}`,
-      html: `
-        <h2>New Contact Form Submission</h2>
-        <p><strong>Inquiry type:</strong> ${parsed.data.inquiryType} (would route to: ${recipient})</p>
-        <p><strong>Name:</strong> ${parsed.data.name}</p>
-        <p><strong>Email:</strong> ${parsed.data.email}</p>
-        ${parsed.data.organization ? `<p><strong>Organization:</strong> ${parsed.data.organization}</p>` : ""}
-        <p><strong>Message:</strong></p>
-        <p>${parsed.data.message}</p>
-      `,
-    });
-  } catch (err) {
-    // Non-fatal: submission is already saved above, so the person
-    // submitting the form still gets a success response either way.
-    console.error("[contact submission] notification email failed:", err);
-  }
-
+  console.log("[contact submission] saved:", saved, "emailed:", delivered, "would route to:", recipient);
   return NextResponse.json({ success: true });
 }
