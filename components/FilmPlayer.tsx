@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Play } from "lucide-react";
+import { stopJingle } from "@/lib/jingle-control";
 
 export function FilmPlayer({
   id,
@@ -37,7 +38,12 @@ export function FilmPlayer({
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
+            onPointerDown={(event) => event.stopPropagation()}
+            onTouchStart={(event) => event.stopPropagation()}
+            onClick={() => {
+              stopJingle();
+              setPlaying(true);
+            }}
             className="group absolute inset-0 cursor-pointer"
             aria-label={`${playLabel}: ${title}`}
           >

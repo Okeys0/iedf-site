@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Volume2, VolumeX } from "lucide-react";
+import { STOP_JINGLE_EVENT } from "@/lib/jingle-control";
 
 const SRC = "/audio/inauguration-jingle-igbo.mp3";
 
@@ -15,6 +16,7 @@ export function InaugurationJingle() {
   const t = useTranslations("home");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedRef = useRef(false);
+  const stoppedRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [needsTap, setNeedsTap] = useState(true);
@@ -28,6 +30,7 @@ export function InaugurationJingle() {
     audio.setAttribute("playsinline", "true");
 
     const markPlaying = () => {
+      if (stoppedRef.current) return;
       setPlaying(true);
       setNeedsTap(false);
       startedRef.current = true;
@@ -42,18 +45,34 @@ export function InaugurationJingle() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const start = () => {
-      if (!audioRef.current || startedRef.current) return;
+      if (!audioRef.current || startedRef.current || stoppedRef.current) return;
       audioRef.current.muted = false;
       setMuted(false);
       void audioRef.current
         .play()
         .then(() => {
+          if (stoppedRef.current) {
+            audioRef.current?.pause();
+            return;
+          }
           startedRef.current = true;
           setNeedsTap(false);
         })
         .catch(() => {
-          setNeedsTap(true);
+          if (!stoppedRef.current) setNeedsTap(true);
         });
+    };
+
+    const stopForFilm = () => {
+      stoppedRef.current = true;
+      startedRef.current = true;
+      const current = audioRef.current;
+      if (current) {
+        current.pause();
+        current.currentTime = 0;
+      }
+      setPlaying(false);
+      setNeedsTap(false);
     };
 
     if (!reduceMotion) {
@@ -67,11 +86,13 @@ export function InaugurationJingle() {
     window.addEventListener("pointerdown", onFirstGesture, { passive: true });
     window.addEventListener("touchstart", onFirstGesture, { passive: true });
     window.addEventListener("keydown", onFirstGesture);
+    window.addEventListener(STOP_JINGLE_EVENT, stopForFilm);
 
     return () => {
       window.removeEventListener("pointerdown", onFirstGesture);
       window.removeEventListener("touchstart", onFirstGesture);
       window.removeEventListener("keydown", onFirstGesture);
+      window.removeEventListener(STOP_JINGLE_EVENT, stopForFilm);
       audio.removeEventListener("play", markPlaying);
       audio.removeEventListener("playing", markPlaying);
       audio.removeEventListener("pause", markStopped);

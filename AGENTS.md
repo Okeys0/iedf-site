@@ -4,7 +4,7 @@ Living context file for any AI agent (or human) resuming work on this repo.
 **Read this first — it tells you what was done, how things work, and where to
 pick up next.** Keep it updated at the end of every work session.
 
-> Last session completed: **2026-12-18 — YouTube films**
+> Last session completed: **2026-12-19 — Film stops the jingle**
 
 ---
 
@@ -129,6 +129,7 @@ cp .env.example .env.local    # DATABASE_URL, RESEND_*, ADMIN_*, SITE_URL
 
 ## 9. Session log
 
+- **2026-12-19 — Film stops the jingle.** The homepage jingle still tries to start on load. Tapping a film pauses it and does not let that same tap start it. The speaker button can start it again.
 - **2026-12-18 — YouTube films.** Four YouTube Shorts play on the site only after a click. The homepage row, after the marquee, leads with the president’s introduction, then the projects film, the inauguration appeal, and the executives film. About carries the president and “why Ikeduru must rise” films. Leadership carries the executives film. Projects carries the projects film. The inauguration page and the ISAC news story carry the appeal and projects films. Ids live in `lib/content/films.ts`.
 - **2026-12-16 — Membership autoresponder.** A Join Us application (member, volunteer, or both) now emails the applicant from the same mailbox used for admin replies. The note says the request was received, is being processed, and that IEDF will email them again about it. English or Igbo follows the page locale. Giving-intent signups are unchanged. A mail failure is logged and does not fail a saved application.
 - **2026-12-13 — Search metadata.** Public pages now have canonical URLs, English/Igbo alternates, Open Graph and Twitter cards, and JSON-LD for the organisation, the inauguration, and news articles. The sitemap includes project pages. `/donate/thanks` is noindex. Canonical host falls back to `https://iedf.org.ng`. Do not add social `sameAs` until real profile URLs exist.
